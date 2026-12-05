@@ -11,11 +11,11 @@
 ビルド・Godot の起動 (headless を含む)・描画付きの撮影は、開発マシンの負荷を避けるため、このマシンでは実行せず GitHub Actions (`.github/workflows/ci.yml`) に任せる。本リポジトリは public のため Actions の Linux ランナーを使う。private リポジトリへ変える場合は、描画を伴う動作確認を Devin のセッションで行う (devin-macos-e2e skill)。simtunnel は iOS Simulator 用のため本プロジェクトでは使わない。
 
 - このマシンで実行してよいのは `make lint` (gdlint) だけ。ユーザーが明示的に頼んだ時と、人が遊んで確かめる `make run` はこの限りでない
-- 変更は push して PR を開き、CI の結果で成否を判断する。`gh pr checks <PR 番号> --watch` で完了を待ち、失敗したら `gh run view <run ID> --log-failed` と artifact `kageboshi-check-logs` の `tmp/*.log` を読む
+- `ci.yml` は PR では自動で動かない (PR の CI の待ちでマージを遅らせないため。#46)。変更を push したら `gh workflow run ci.yml --ref <ブランチ>` で手で起動し、その run の結果で成否を判断して PR 本文に書く。`gh run list --workflow ci.yml --branch <ブランチ> --event workflow_dispatch -L 1` で run ID を取り、`gh run watch <run ID> --exit-status` で完了を待ち、失敗したら `gh run view <run ID> --log-failed` と artifact `kageboshi-check-logs` の `tmp/*.log` を読む
 - 見た目の確認は artifact `kageboshi-screenshot-and-movie` を `gh run download <run ID> -n kageboshi-screenshot-and-movie -D tmp/artifact` で取得し、PNG と、mp4 の末尾のフレーム (`ffmpeg -sseof -1 -i tmp/artifact/movie.mp4 -frames:v 1 tmp/artifact/movie-last.png`) を目視してから完了報告する
 - ゲームの見た目・操作・敵・ステージに影響する変更では、テストプレイの artifact `kageboshi-playtest` を `gh run download <run ID> -n kageboshi-playtest -D tmp/artifact` で取得し、録画から一定間隔で切り出したフレーム (`ffmpeg -i tmp/artifact/playtest.mp4 -vf fps=1 tmp/artifact/playtest-%03d.png`) と静止画 `playtest-*.png` を目視する。気づいた問題 (意味の分からない表示・敵の配置・影の重なり・進めない場所など。`playtest.log` のゲームオーバーの記録を含む) を PR body の「テストプレイ」節に書いてから完了報告する (無ければ「無し」と書く)。問題が PR の issue の範囲外なら #17 (公開前チェックリスト) へコメントで送る
 
-各 target の内容と成功条件 (CI が実行する。`GODOT` 未指定時の既定は macOS の `/Applications/Godot.app/Contents/MacOS/Godot`、CI では Linux バイナリを渡す):
+各 target の内容と成功条件 (手で起動した `ci.yml` の run が実行する。`GODOT` 未指定時の既定は macOS の `/Applications/Godot.app/Contents/MacOS/Godot`、CI では Linux バイナリを渡す):
 
 | 目的 | コマンド | 成功条件 |
 |---|---|---|
