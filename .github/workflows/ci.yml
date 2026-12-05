@@ -1,7 +1,9 @@
 name: CI
 
+# PR ごとの自動実行は置かない。ゲームの部分の PR は CI の待ちなしで動作確認とレビューだけでマージし、
+# agent が gh workflow run で手で起動して動作確認する (#46)
 on:
-  pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 
