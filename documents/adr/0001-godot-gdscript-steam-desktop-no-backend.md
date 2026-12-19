@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted。ビルド・描画付きの検証をどのマシンで行うかの記述 (Context の「GitHub Actions で行いたい」と Consequences の「開発マシンで Godot を起動しなくてよい」) は [0002](0002-follow-user-settings-for-where-to-build-and-verify.md) (2026-12-19) で置き換えた
 
 ## Context
 
